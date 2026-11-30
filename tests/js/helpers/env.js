@@ -33,7 +33,12 @@ export function jsonResponse(data) {
     return { json: () => Promise.resolve(data) };
 }
 
-export function createEnv({ html = "", scripts = [] } = {}) {
+// jsdom has no layout, so jQuery's :visible is always false without this.
+export function makeVisible(element) {
+    element.getClientRects = () => [{ width: 1, height: 1 }];
+}
+
+export function createEnv({ html = "", scripts = [], google = null } = {}) {
     vi.useFakeTimers();
 
     const dom = new JSDOM(`<!doctype html><html><head></head><body>${html}</body></html>`, {
@@ -43,6 +48,9 @@ export function createEnv({ html = "", scripts = [] } = {}) {
     const { window } = dom;
 
     window.fetch = vi.fn();
+    if (google) {
+        window.google = google.google;
+    }
     loadScript(window, paths.jquery);
     scripts.forEach((name) => loadScript(window, paths[name]));
 
