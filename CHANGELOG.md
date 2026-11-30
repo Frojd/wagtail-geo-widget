@@ -8,6 +8,7 @@
 - Add Trivy security scan to CI (@marteinn)
 - Add CI job that runs the test suite against the lowest declared dependency versions (@marteinn)
 - Add frontend test suite with Vitest and jsdom (@marteinn)
+- Run frontend tests in CI and keep npm dev dependencies updated with Dependabot (@marteinn)
 
 ### Changed
 - Split CI into ci.yml and deploy.yml following Frojd standards, add zizmor workflow audit and concurrency control (@marteinn)
