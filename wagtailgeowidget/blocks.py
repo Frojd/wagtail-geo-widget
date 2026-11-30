@@ -56,7 +56,10 @@ class GoogleMapsBlock(FieldBlock):
         hide_latlng=False,
         **kwargs,
     ):
-        self.field_options = {}
+        self.field_options = {
+            "required": required,
+            "help_text": help_text,
+        }
         self.address_field = address_field
         self.zoom_field = zoom_field
         self.hide_latlng = hide_latlng
@@ -105,6 +108,9 @@ class GoogleMapsBlock(FieldBlock):
         return val
 
     def to_python(self, value):
+        if not value:
+            return None
+
         if isinstance(value, dict):
             return value
 
@@ -134,7 +140,10 @@ class LeafletBlock(FieldBlock):
         hide_latlng=False,
         **kwargs,
     ):
-        self.field_options = {}
+        self.field_options = {
+            "required": required,
+            "help_text": help_text,
+        }
         self.address_field = address_field
         self.zoom_field = zoom_field
         self.hide_latlng = hide_latlng
@@ -182,6 +191,9 @@ class LeafletBlock(FieldBlock):
         return val
 
     def to_python(self, value):
+        if not value:
+            return None
+
         if isinstance(value, dict):
             return value
 

@@ -7,6 +7,7 @@
 - Add support for Python 3.15 (@marteinn)
 - Add Trivy security scan to CI (@marteinn)
 - Add CI job that runs the test suite against the lowest declared dependency versions (@marteinn)
+- Add frontend test suite with Vitest and jsdom (@marteinn)
 
 ### Changed
 - Split CI into ci.yml and deploy.yml following Frojd standards, add zizmor workflow audit and concurrency control (@marteinn)
@@ -19,6 +20,8 @@
 - Address Trivy findings in dev Docker setup by running as non root user, using COPY instead of ADD and ignoring missing healthcheck (@marteinn)
 - Install the Django version from the CI test matrix, it was previously ignored (@marteinn)
 - Pin GitHub Actions to commit SHAs and replace psf/black action to comply with organization action policy (@marteinn)
+- Pass required and help_text to the form field in GoogleMapsBlock and LeafletBlock, they were previously ignored (@marteinn)
+- Return None instead of crashing when GoogleMapsBlock or LeafletBlock loads an empty value (@marteinn)
 
 ### Removed
 - Drop support for EOL Wagtail 6.3, 7.0, 7.1, 7.2 and 7.3 (@marteinn)
