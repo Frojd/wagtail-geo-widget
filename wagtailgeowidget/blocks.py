@@ -80,16 +80,6 @@ class GoogleMapsBlock(FieldBlock):
         field_kwargs.update(self.field_options)
         return forms.CharField(**field_kwargs)
 
-    def render_form(self, value, prefix="", errors=None):
-        if value and isinstance(value, dict):
-            value = "SRID={};POINT({} {})".format(
-                value["srid"],
-                value["lng"],
-                value["lat"],
-            )
-
-        return super().render_form(value, prefix, errors)
-
     def value_from_form(self, value):
         return value
 
@@ -114,14 +104,14 @@ class GoogleMapsBlock(FieldBlock):
         if isinstance(value, dict):
             return value
 
-        value = geosgeometry_str_to_struct(value)
-        if not value:
-            raise Exception("Error: Cannot parse '{}' into struct".format(value))
+        struct = geosgeometry_str_to_struct(value)
+        if not struct:
+            raise ValueError("Cannot parse {!r} into a location".format(value))
 
         value = {
-            "lat": value["y"],
-            "lng": value["x"],
-            "srid": value["srid"],
+            "lat": struct["y"],
+            "lng": struct["x"],
+            "srid": struct["srid"],
         }
 
         return super().to_python(value)
@@ -163,16 +153,6 @@ class LeafletBlock(FieldBlock):
         field_kwargs.update(self.field_options)
         return forms.CharField(**field_kwargs)
 
-    def render_form(self, value, prefix="", errors=None):
-        if value and isinstance(value, dict):
-            value = "SRID={};POINT({} {})".format(
-                value["srid"],
-                value["lng"],
-                value["lat"],
-            )
-
-        return super().render_form(value, prefix, errors)
-
     def value_from_form(self, value):
         return value
 
@@ -197,11 +177,14 @@ class LeafletBlock(FieldBlock):
         if isinstance(value, dict):
             return value
 
-        value = geosgeometry_str_to_struct(value)
+        struct = geosgeometry_str_to_struct(value)
+        if not struct:
+            raise ValueError("Cannot parse {!r} into a location".format(value))
+
         value = {
-            "lat": value["y"],
-            "lng": value["x"],
-            "srid": value["srid"],
+            "lat": struct["y"],
+            "lng": struct["x"],
+            "srid": struct["srid"],
         }
 
         return super().to_python(value)

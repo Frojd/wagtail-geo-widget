@@ -23,12 +23,14 @@
 - Pin GitHub Actions to commit SHAs and replace psf/black action to comply with organization action policy (@marteinn)
 - Pass required and help_text to the form field in GoogleMapsBlock and LeafletBlock, they were previously ignored (@marteinn)
 - Return None instead of crashing when GoogleMapsBlock or LeafletBlock loads an empty value (@marteinn)
+- Raise ValueError naming the value when GoogleMapsBlock or LeafletBlock cannot parse a location, LeafletBlock previously failed with TypeError (@marteinn)
 
 ### Removed
 - Drop support for EOL Wagtail 6.3, 7.0, 7.1, 7.2 and 7.3 (@marteinn)
 - Drop support for EOL Django 4.2 and 5.1 (@marteinn)
 - Drop support for EOL Python 3.10 (@marteinn)
 - Remove unused __build__ attribute from the package (@marteinn)
+- Remove render_form from GoogleMapsBlock and LeafletBlock, it is no longer called by Wagtail and failed if called (@marteinn)
 
 ## [9.1.0] - 2025.11.09
 ### Added

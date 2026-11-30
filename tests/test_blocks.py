@@ -48,3 +48,29 @@ class MapBlockHelpTextTestCase(SimpleTestCase):
                 self.assertEqual(
                     admin_meta(block)["helpText"], "Drag the marker to the entrance"
                 )
+
+
+class MapBlockValueTestCase(SimpleTestCase):
+    def test_invalid_value_raises_error_naming_the_value(self):
+        for block_class in MAP_BLOCKS:
+            with self.subTest(block_class.__name__):
+                with self.assertRaisesMessage(ValueError, "'not a location'"):
+                    block_class().to_python("not a location")
+
+    def test_location_string_is_parsed_into_lat_lng(self):
+        for block_class in MAP_BLOCKS:
+            with self.subTest(block_class.__name__):
+                self.assertEqual(
+                    block_class().to_python("SRID=4326;POINT(18.06858 59.329)"),
+                    {"lat": "59.329", "lng": "18.06858", "srid": "4326"},
+                )
+
+    def test_stored_location_is_sent_to_admin_as_location_string(self):
+        for block_class in MAP_BLOCKS:
+            with self.subTest(block_class.__name__):
+                block = block_class()
+                stored = {"lat": "59.329", "lng": "18.06858", "srid": "4326"}
+                self.assertEqual(
+                    block.get_form_state(block.to_python(stored)),
+                    "SRID=4326;POINT(18.06858 59.329)",
+                )
