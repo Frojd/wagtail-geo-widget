@@ -2,7 +2,7 @@
 
 ### Requirements
 
-- Python 3.10+
+- Python 3.11+
 - Wagtail 7.4+ and Django 5.2+
 - A Google account
 

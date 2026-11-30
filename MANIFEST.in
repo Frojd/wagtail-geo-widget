@@ -1,4 +1,0 @@
-include README.md CHANGELOG.md LICENSE requirements/install.txt requirements/tests.txt
-recursive-include wagtailgeowidget/static *
-recursive-include wagtailgeowidget/locale *
-prune tests* manage.py

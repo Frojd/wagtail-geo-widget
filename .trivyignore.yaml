@@ -1,5 +1,15 @@
 # https://trivy.dev/latest/docs/configuration/filtering/#trivyignoreyaml
 
+vulnerabilities:
+  # uv.lock only resolves soupsieve 2.10 for Python 3.11.0 to 3.11.4, fixed versions require Python 3.11.5+
+  # Users of the package resolve their own soupsieve version through Wagtail
+  - id: CVE-2026-126190
+    paths:
+      - uv.lock
+  - id: CVE-2026-126191
+    paths:
+      - uv.lock
+
 misconfigurations:
   # Dockerfile is only used for local development, the entrypoint also runs one-off commands where a healthcheck would fail
   - id: DS-0026

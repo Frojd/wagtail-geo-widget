@@ -45,6 +45,7 @@ package-lock.json
 
 # Virtualenv
 venv*
+.venv
 
 # Editor
 .idea

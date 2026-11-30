@@ -5,10 +5,14 @@
 - Add support for Wagtail 7.4, 8.0 and 8.1 (@marteinn)
 - Add support for Django 6.0 and 6.1 (@marteinn)
 - Add Trivy security scan to CI (@marteinn)
+- Add CI job that runs the test suite against the lowest declared dependency versions (@marteinn)
 
 ### Changed
 - Split CI into ci.yml and deploy.yml following Frojd standards, add zizmor workflow audit and concurrency control (@marteinn)
 - Replace black and isort with ruff for formatting and linting (@marteinn)
+- Move package metadata from setup.py to pyproject.toml, build with uv_build and lock dependencies and dev tools with uv (@marteinn)
+- Publish to PyPI with trusted publishing and verify that the tag matches the built version (@marteinn)
+- Set lower bounds on test dependencies (@marteinn)
 
 ### Fixed
 - Address Trivy findings in dev Docker setup by running as non root user, using COPY instead of ADD and ignoring missing healthcheck (@marteinn)
@@ -18,6 +22,8 @@
 ### Removed
 - Drop support for EOL Wagtail 6.3, 7.0, 7.1, 7.2 and 7.3 (@marteinn)
 - Drop support for EOL Django 4.2 and 5.1 (@marteinn)
+- Drop support for EOL Python 3.10 (@marteinn)
+- Remove unused __build__ attribute from the package (@marteinn)
 
 ## [9.1.0] - 2025.11.09
 ### Added

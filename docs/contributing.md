@@ -6,6 +6,7 @@
 
 ## Requirements
 - docker
+- [uv](https://docs.astral.sh/uv/) (for linting and dependency locking)
 - A working Google Maps API Key
 
 ## Instruction
@@ -17,5 +18,12 @@
 - Run the test suite
 
 ## Commiting
-- Make sure your code is formatted and linted using ruff (`ruff format .` and `ruff check .`)
+- Make sure your code is formatted and linted using ruff, run `make format_code` to fix and `make lint` to check
 - Update `CHANGELOG.md` with your changes
+
+## Updating tool versions
+- Package metadata, dependencies and lint tools (ruff, zizmor) live in `pyproject.toml` and are locked in `uv.lock`, run `make lock` after changing them
+- The uv version used in CI is set in the `astral-sh/setup-uv` steps in `.github/workflows/`, keep the `uv_build` range in `pyproject.toml` in line with it
+
+## Releasing
+- Bump `version` in `pyproject.toml`

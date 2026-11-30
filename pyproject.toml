@@ -1,0 +1,64 @@
+[project]
+name = "wagtailgeowidget"
+version = "9.1.0"
+description = "Wagtail-Geo-Widget is the complete map solution for your Wagtail site."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Fröjd", email = "martin@marteinn.se" }]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Framework :: Wagtail",
+    "Framework :: Wagtail :: 7",
+    "Framework :: Wagtail :: 8",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Utilities",
+]
+dependencies = ["Wagtail>=7.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "pytest-django>=4.8", "factory-boy>=3.3"]
+
+[project.urls]
+Homepage = "https://github.com/Frojd/wagtail-geo-widget"
+Source = "https://github.com/Frojd/wagtail-geo-widget/"
+Changelog = "https://github.com/Frojd/wagtail-geo-widget/blob/main/CHANGELOG.md"
+
+[build-system]
+# Keep the range in line with the uv version in CI so uv builds without downloading a backend
+requires = ["uv_build>=0.13.6,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[dependency-groups]
+lint = ["ruff==0.17.5", "zizmor==1.32.0"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+extend-exclude = ["migrations", "tests/static", "build", "*.md"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["wagtailgeowidget", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/examplesite/settings/*.py" = ["F403", "F405"]

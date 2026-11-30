@@ -13,25 +13,22 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
+env:
+  UV_SYSTEM_PYTHON: "1"
+
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
         wagtail-version: ["7.4", "8.0", "8.1"]
         django-version: ["5.2", "6.0", "6.1"]
         exclude:
-          - python-version: "3.10"
-            django-version: "6.0"
-          - python-version: "3.10"
-            django-version: "6.1"
           - python-version: "3.11"
             django-version: "6.0"
           - python-version: "3.11"
             django-version: "6.1"
-          - python-version: "3.10"
-            wagtail-version: "8.1"
           - wagtail-version: "7.4"
             django-version: "6.1"
     services:
@@ -56,19 +53,59 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install dependencies
+      - name: Install GDAL
         run: |
-          set -xe
           sudo apt-get update
-          sudo apt-get install gdal-bin libgdal-dev
-          python -m pip install --upgrade pip
-          pip install .[test]
-          pip install psycopg2-binary>=2.9.3
-      - name: Install wagtail ${{ matrix.wagtail-version }} and django ${{ matrix.django-version }}
-        run: pip install "wagtail~=${{ matrix.wagtail-version }}.0" "django~=${{ matrix.django-version }}.0"
+          sudo apt-get install -y gdal-bin libgdal-dev
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.6"
+      - name: Install dependencies
+        run: uv pip install ".[test]" "psycopg2-binary>=2.9.10" "wagtail~=${{ matrix.wagtail-version }}.0" "django~=${{ matrix.django-version }}.0"
       - name: Run tests
+        run: pytest
+        env:
+          DATABASE_NAME: postgres
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
+          DATABASE_HOST: localhost
+          DATABASE_PORT: 5432
+          GOOGLE_MAPS_V3_APIKEY: X
+
+  test-lowest:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:15-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install GDAL
         run: |
-          pytest
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin libgdal-dev
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.6"
+      - name: Install lowest declared dependencies
+        run: uv pip install --resolution lowest-direct ".[test]" "psycopg2-binary>=2.9.10"
+      - name: Run tests
+        run: pytest
         env:
           DATABASE_NAME: postgres
           DATABASE_USER: postgres
@@ -83,15 +120,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
-          python-version: "3.14"
-      - name: Install ruff
-        run: pip install ruff==0.17.5
+          version: "0.13.6"
+      - name: Install lint tools
+        run: uv sync --frozen --only-group lint
       - name: Check formatting
-        run: ruff format --check .
+        run: uv run --frozen --no-sync ruff format --check .
       - name: Lint
-        run: ruff check --output-format=github .
+        run: uv run --frozen --no-sync ruff check --output-format=github .
 
   security:
     runs-on: ubuntu-latest
@@ -117,20 +154,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
-          python-version: "3.14"
+          version: "0.13.6"
       - name: Install zizmor
-        run: pip install zizmor==1.32.0
+        run: uv sync --frozen --only-group lint
       - name: Audit GitHub Actions workflows
-        run: zizmor --config zizmor.yml --format github .github/workflows
+        run: uv run --frozen --no-sync zizmor --config zizmor.yml --format github .github/workflows
         env:
           GH_TOKEN: ${{ github.token }}
 
   deploy:
-    needs: [test, lint, security, security-actions]
+    needs: [test, test-lowest, lint, security, security-actions]
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/testv')
+    permissions:
+      contents: read
+      id-token: write
     uses: $/.github/workflows/deploy.yml
-    secrets:
-      TEST_PYPI_PASSWORD: ${{ secrets.TEST_PYPI_PASSWORD }}
-      PYPI_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
