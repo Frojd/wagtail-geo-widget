@@ -43,6 +43,17 @@ describe("NominatimGeocoderField", () => {
         expect(url.searchParams.get("q")).toBe("Stockholm");
     });
 
+    test("sends the origin as Referer, as required by the Nominatim usage policy", async () => {
+        env.fetch.mockReturnValue(new Promise(() => {}));
+
+        type("Stockholm");
+        await vi.advanceTimersByTimeAsync(1000);
+
+        expect(env.fetch.mock.calls[0][1]).toMatchObject({
+            referrerPolicy: "strict-origin-when-cross-origin",
+        });
+    });
+
     test("does not search when the field is cleared", async () => {
         type("Stockholm");
         type("");

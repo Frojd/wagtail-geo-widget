@@ -112,7 +112,8 @@ NominatimGeocoderField.prototype.geocodeSearch = function (query) {
             format: "json",
         });
 
-    fetch(url)
+    // Nominatim rejects requests without a Referer
+    fetch(url, { referrerPolicy: "strict-origin-when-cross-origin" })
         .then((response) => response.json())
         .then((data) => {
             if (!data.length) {

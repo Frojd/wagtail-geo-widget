@@ -23,6 +23,7 @@
 - Pin GitHub Actions to commit SHAs and replace psf/black action to comply with organization action policy (@marteinn)
 - Pass required and help_text to the form field in GoogleMapsBlock and LeafletBlock, they were previously ignored (@marteinn)
 - Return None instead of crashing when GoogleMapsBlock or LeafletBlock loads an empty value (@marteinn)
+- Send Referer on OpenStreetMap tile and Nominatim requests so they are not blocked under the Django default same-origin referrer policy (@tomkins, @marteinn)
 - Raise ValueError naming the value when GoogleMapsBlock or LeafletBlock cannot parse a location, LeafletBlock previously failed with TypeError (@marteinn)
 
 ### Removed

@@ -79,6 +79,8 @@ LeafletField.prototype.initMap = function (mapEl, defaultLocation) {
             {},
             {
                 maxZoom: 19,
+                // OSM tile servers reject requests without a Referer
+                referrerPolicy: "strict-origin-when-cross-origin",
             },
             this.tileLayerOptions
         )
