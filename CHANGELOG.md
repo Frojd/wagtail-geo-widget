@@ -29,6 +29,7 @@
 - Use tile.openstreetmap.org instead of the deprecated a b c subdomains for the default OpenStreetMap tile layer (@tomkins)
 - Add tests for map block values saved and reloaded through a StreamField (@marteinn)
 - Add tests for map panels in the page edit form (@marteinn)
+- Fix map panels on a PointField with an SRID other than 4326 showing and saving locations at the wrong place (@marteinn)
 
 ### Removed
 - Drop support for EOL Wagtail 6.3, 7.0, 7.1, 7.2 and 7.3 (@marteinn)

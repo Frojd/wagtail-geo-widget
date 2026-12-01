@@ -21,16 +21,13 @@ class GoogleMapsPanel(FieldPanel):
         return opts
 
     def widget_overrides(self):
-        field = self.model._meta.get_field(self.field_name)
-        srid = getattr(field, "srid", 4326)
-
         return {
             self.field_name: GoogleMapsField(
                 address_field=self.address_field,
                 zoom_field=self.zoom_field,
                 hide_latlng=self.hide_latlng,
                 zoom=self.zoom,
-                srid=srid,
+                srid=4326,
                 id_prefix="id_",
             )
         }
@@ -86,16 +83,13 @@ class LeafletPanel(FieldPanel):
         return opts
 
     def widget_overrides(self):
-        field = self.model._meta.get_field(self.field_name)
-        srid = getattr(field, "srid", 4326)
-
         return {
             self.field_name: LeafletField(
                 address_field=self.address_field,
                 zoom_field=self.zoom_field,
                 hide_latlng=self.hide_latlng,
                 zoom=self.zoom,
-                srid=srid,
+                srid=4326,
                 id_prefix="id_",
             )
         }

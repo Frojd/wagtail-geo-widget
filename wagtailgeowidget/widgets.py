@@ -89,9 +89,13 @@ class GoogleMapsField(forms.HiddenInput):
                 }
 
         if self.value_data and Point and isinstance(self.value_data, Point):
+            point = self.value_data
+            if point.srid and point.srid != 4326:
+                point = point.transform(4326, clone=True)
+
             data["defaultLocation"] = {
-                "lat": self.value_data.y,
-                "lng": self.value_data.x,
+                "lat": point.y,
+                "lng": point.x,
             }
 
         attrs["data-controller"] = "google-maps-field"
@@ -281,9 +285,13 @@ class LeafletField(forms.HiddenInput):
                 }
 
         if self.value_data and Point and isinstance(self.value_data, Point):
+            point = self.value_data
+            if point.srid and point.srid != 4326:
+                point = point.transform(4326, clone=True)
+
             data["defaultLocation"] = {
-                "lat": self.value_data.y,
-                "lng": self.value_data.x,
+                "lat": point.y,
+                "lng": point.x,
             }
 
         attrs["data-controller"] = "leaflet-field"
