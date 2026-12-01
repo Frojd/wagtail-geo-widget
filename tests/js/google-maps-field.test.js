@@ -249,8 +249,23 @@ describe("GoogleMapsField", () => {
             expect(el.source.value).toBe("");
         });
 
-        // Known bug: the empty-results check runs before the status check.
-        test.fails("a geocoder error shows the status", async () => {
+        test("a warning shown within 3s of a success stays", async () => {
+            setup();
+
+            type(el.address, "Gothenburg");
+            await vi.advanceTimersByTimeAsync(400);
+            gm.geocodeRequests[0].found(57.7, 11.97);
+            type(el.address, "Nowhere");
+            await vi.advanceTimersByTimeAsync(400);
+            gm.geocodeRequests[1].notFound();
+            await vi.advanceTimersByTimeAsync(3000);
+
+            expect(messagesAfter(el.address)).toEqual([
+                { type: "warning", text: "Could not geocode address 'Nowhere'." },
+            ]);
+        });
+
+        test("a geocoder error shows the status", async () => {
             setup();
 
             type(el.address, "Stockholm");
@@ -259,6 +274,18 @@ describe("GoogleMapsField", () => {
 
             expect(messagesAfter(el.address)).toEqual([
                 { type: "warning", text: "Google Maps Error: OVER_QUERY_LIMIT" },
+            ]);
+        });
+
+        test("a geocoder error without results shows the status", async () => {
+            setup();
+
+            type(el.address, "Stockholm");
+            await vi.advanceTimersByTimeAsync(400);
+            gm.geocodeRequests[0].respond(null, "REQUEST_DENIED");
+
+            expect(messagesAfter(el.address)).toEqual([
+                { type: "warning", text: "Google Maps Error: REQUEST_DENIED" },
             ]);
         });
 

@@ -107,6 +107,31 @@ describe("NominatimGeocoderField", () => {
         ]);
     });
 
+    test("a warning shown within 3s of a success stays", async () => {
+        env.fetch.mockResolvedValueOnce(jsonResponse([{ lat: "59.33", lon: "18.06" }]));
+        env.fetch.mockResolvedValueOnce(jsonResponse([]));
+
+        type("Stockholm");
+        await vi.advanceTimersByTimeAsync(1000);
+        type("Nowhere");
+        await vi.advanceTimersByTimeAsync(1000);
+        await vi.advanceTimersByTimeAsync(3000);
+
+        expect(messages()).toEqual([
+            { type: "warning", text: "Could not geocode address 'Nowhere'." },
+        ]);
+    });
+
+    test("clearing the field removes the message", async () => {
+        env.fetch.mockResolvedValue(jsonResponse([]));
+
+        type("Nowhere");
+        await vi.advanceTimersByTimeAsync(1000);
+        type("");
+
+        expect(messages()).toEqual([]);
+    });
+
     test("blocks Enter so the page form is not submitted", () => {
         const event = new env.window.KeyboardEvent("keydown", {
             keyCode: 13,

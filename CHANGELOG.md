@@ -33,6 +33,9 @@
 - Default GoogleMapsField and LeafletField to SRID 4326 so they work in plain Django forms, they previously posted SRID null (@marteinn)
 - Add tests for map widgets in plain forms, Google Maps script loading and geocoder options (@marteinn)
 - Add frontend tests for LeafletField marker, lat/lng, zoom and address field behaviour (@marteinn)
+- Show the invalid location warning in LeafletField when the lat/lng field has no comma, it previously threw an error (@marteinn)
+- Show the Google Maps error status in GoogleMapsField address lookup, errors were previously shown as not found or threw (@marteinn)
+- Keep geocoder warnings visible when they follow a success message within 3 seconds and clear the message when the address is emptied (@marteinn)
 
 ### Removed
 - Drop support for EOL Wagtail 6.3, 7.0, 7.1, 7.2 and 7.3 (@marteinn)

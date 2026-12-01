@@ -16,6 +16,7 @@ function GeocoderField(options) {
         var query = $(this).val();
 
         if (query === "") {
+            self.clearFieldMessage({ field: self.field });
             return;
         }
 
@@ -67,7 +68,7 @@ GeocoderField.prototype.displaySuccess = function (msg, options) {
 
     clearTimeout(this._successTimeout);
 
-    this.clearFieldMessage({ field: this.field });
+    this.clearFieldMessage({ field: field });
 
     successMessage = document.createElement("p");
     successMessage.className = "help-block help-info " + className;
@@ -85,6 +86,7 @@ GeocoderField.prototype.displayWarning = function (msg, options) {
     var field = options.field;
     var className = this.genMessageId(field);
 
+    clearTimeout(this._successTimeout);
     this.clearFieldMessage({ field: field });
 
     warningMsg = document.createElement("p");

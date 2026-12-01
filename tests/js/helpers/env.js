@@ -43,7 +43,8 @@ export function createEnv({ html = "", scripts = [], google = null } = {}) {
 
     const dom = new JSDOM(`<!doctype html><html><head></head><body>${html}</body></html>`, {
         runScripts: "dangerously",
-        url: "http://localhost/",
+        // Vitest crashes reading "/" when an error stack points at "http://localhost/".
+        url: "http://localhost/admin/pages/1/edit/",
     });
     const { window } = dom;
 

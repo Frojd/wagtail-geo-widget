@@ -209,7 +209,7 @@ LeafletField.prototype.parseStrToLatLng = function (value) {
         return null;
     }
 
-    if (isNaN(latLng.lat) || isNaN(latLng.lng)) {
+    if (!latLng || isNaN(latLng.lat) || isNaN(latLng.lng)) {
         return null;
     }
     return latLng;

@@ -1,6 +1,3 @@
-// Minimal stand-in for the parts of google.maps the widgets use. Geocoder
-// requests are held until the test responds, so tests control their order.
-
 export function createGoogleMapsFake() {
     const listeners = new Map();
     const triggered = [];

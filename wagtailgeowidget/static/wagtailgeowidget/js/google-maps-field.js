@@ -195,6 +195,7 @@ GoogleMapsField.prototype.displayWarning = function (msg, options) {
     var field = options.field;
     var className = this.genMessageId(field);
 
+    clearTimeout(this._successTimeout);
     this.clearFieldMessage({ field: field });
 
     warningMsg = document.createElement("p");
@@ -262,9 +263,16 @@ GoogleMapsField.prototype.geocodeSearch = function (query) {
 
     this.geocoder.geocode({ address: query }, function (results, status) {
         if (
-            status === google.maps.GeocoderStatus.ZERO_RESULTS ||
-            !results.length
+            status !== google.maps.GeocoderStatus.OK &&
+            status !== google.maps.GeocoderStatus.ZERO_RESULTS
         ) {
+            self.displayWarning("Google Maps Error: " + status, {
+                field: self.addressField,
+            });
+            return;
+        }
+
+        if (!results || !results.length) {
             self.displayWarning(
                 self.translations.error_could_not_geocode_address.replace(
                     "%s",
@@ -274,13 +282,6 @@ GoogleMapsField.prototype.geocodeSearch = function (query) {
                     field: self.addressField,
                 }
             );
-            return;
-        }
-
-        if (status !== google.maps.GeocoderStatus.OK) {
-            self.displayWarning("Google Maps Error: " + status, {
-                field: self.addressField,
-            });
             return;
         }
 

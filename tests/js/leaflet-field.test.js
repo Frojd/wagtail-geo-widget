@@ -169,8 +169,7 @@ describe("LeafletField", () => {
             expect(markerPosition()).toEqual([59.3293, 18.0686]);
         });
 
-        // Known bug: L.latLng returns null without a second value and parseStrToLatLng reads .lat on it.
-        test.fails("text without a comma shows a warning", () => {
+        test("text without a comma shows a warning", () => {
             setup();
 
             type(el.latLng, "abc");
