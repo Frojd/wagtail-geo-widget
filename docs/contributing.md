@@ -15,7 +15,11 @@
 
 ## Testing
 - Make sure you perform interface testing by going through the page models from `tests` and make sure they all behave as expected in the Wagtail interface
-- Run the test suite
+- Run the test suite with coverage, CI fails if coverage drops below `fail_under` in `pyproject.toml`:
+    ```
+    docker-compose run --rm web coverage run -m pytest
+    docker-compose run --rm web coverage report
+    ```
 
 ## Commiting
 - Make sure your code is formatted and linted using ruff, run `make format_code` to fix and `make lint` to check

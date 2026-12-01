@@ -66,8 +66,10 @@ jobs:
           version: "0.13.6"
       - name: Install dependencies
         run: uv pip install ".[test]" "psycopg2-binary>=2.9.10" "wagtail~=${{ matrix.wagtail-version }}.0" "django~=${{ matrix.django-version }}.0"
-      - name: Run tests
-        run: pytest
+      - name: Run tests with coverage
+        run: |
+          coverage run -m pytest
+          coverage report
         env:
           DATABASE_NAME: postgres
           DATABASE_USER: postgres

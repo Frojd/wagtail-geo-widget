@@ -10,6 +10,7 @@
 - Add frontend test suite with Vitest and jsdom (@marteinn)
 - Run frontend tests in CI and keep npm dev dependencies updated with Dependabot (@marteinn)
 - Add AGENTS.md stating that only non EOL versions of Wagtail, Django and Python are supported (@marteinn)
+- Report test coverage in CI and fail the test job when it drops below 98 percent (@marteinn)
 
 ### Changed
 - Split CI into ci.yml and deploy.yml following Frojd standards, add zizmor workflow audit and concurrency control (@marteinn)
