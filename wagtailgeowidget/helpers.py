@@ -1,8 +1,9 @@
 import re
 from typing import Dict, Optional
 
+coordinate_ptrn = r"(-?[0-9\.]{1,}(?:[eE][-+]?[0-9]+)?)"
 geos_ptrn = re.compile(
-    r"^SRID=([0-9]{1,});POINT\s?\((-?[0-9\.]{1,})\s(-?[0-9\.]{1,})\)$"
+    r"^SRID=([0-9]{1,});POINT\s?\(" + coordinate_ptrn + r"\s" + coordinate_ptrn + r"\)$"
 )
 
 

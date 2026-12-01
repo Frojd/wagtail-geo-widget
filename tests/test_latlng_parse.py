@@ -34,3 +34,10 @@ class LatLngParseTestCase(SimpleTestCase):
         self.assertEqual(struct["srid"], "5432")
         self.assertEqual(struct["x"], "12.0")
         self.assertEqual(struct["y"], "-13.0")
+
+    def test_coords_with_exponents(self):
+        struct = geosgeometry_str_to_struct("SRID=4326;POINT(1e-7 -1.2345E-7)")
+        struct = cast(Dict, struct)
+
+        self.assertEqual(struct["x"], "1e-7")
+        self.assertEqual(struct["y"], "-1.2345E-7")

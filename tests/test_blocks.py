@@ -67,6 +67,14 @@ class MapBlockValueTestCase(SimpleTestCase):
                     {"lat": "59.329", "lng": "18.06858", "srid": "4326"},
                 )
 
+    def test_location_stored_with_exponents_can_be_loaded(self):
+        for block_class in MAP_BLOCKS:
+            with self.subTest(block_class.__name__):
+                self.assertEqual(
+                    block_class().to_python("SRID=4326;POINT(18.06858 1e-7)"),
+                    {"lat": "1e-7", "lng": "18.06858", "srid": "4326"},
+                )
+
     def test_stored_location_is_sent_to_admin_as_location_string(self):
         for block_class in MAP_BLOCKS:
             with self.subTest(block_class.__name__):

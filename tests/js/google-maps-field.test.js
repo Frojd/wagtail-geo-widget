@@ -143,6 +143,24 @@ describe("GoogleMapsField", () => {
             expect(el.latLng.value).toBe("57.7,11.97");
             expect(gm.maps[0].center.lat()).toBe(57.7);
         });
+
+        test("dragging close to the equator saves the location without exponents", () => {
+            setup();
+
+            gm.drag(gm.markers[0], 0.0000001, 18.0686);
+
+            expect(el.source.value).toBe("SRID=4326;POINT(18.0686 0.0000001)");
+        });
+    });
+
+    describe("stored location", () => {
+        test("a location stored with exponents is parsed", () => {
+            setup();
+
+            const struct = env.window.GoogleMapsField.locationStringToStruct("SRID=4326;POINT(1e-7 59.3)");
+
+            expect(struct).toEqual({ srid: "4326", defaultLocation: { lng: "1e-7", lat: "59.3" } });
+        });
     });
 
     describe("lat/lng field", () => {

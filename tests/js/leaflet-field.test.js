@@ -144,6 +144,25 @@ describe("LeafletField", () => {
             expect(el.source.value).toBe("SRID=4326;POINT(11.97 57.7)");
             expect(el.latLng.value).toBe("57.7,11.97");
         });
+
+        test("dragging close to the equator saves the location without exponents", () => {
+            setup();
+
+            field.marker.setLatLng([0.0000001, 18.0686]);
+            field.marker.fire("dragend");
+
+            expect(el.source.value).toBe("SRID=4326;POINT(18.0686 0.0000001)");
+        });
+    });
+
+    describe("stored location", () => {
+        test("a location stored with exponents is parsed", () => {
+            setup();
+
+            const struct = env.window.LeafletField.locationStringToStruct("SRID=4326;POINT(1e-7 59.3)");
+
+            expect(struct).toEqual({ srid: "4326", defaultLocation: { lng: "1e-7", lat: "59.3" } });
+        });
     });
 
     describe("lat/lng field", () => {

@@ -232,8 +232,25 @@ LeafletField.prototype.writeLocation = function (latLng) {
     this.setState(value);
 };
 
+LeafletField.formatCoordinate = function (value) {
+    var text = String(value);
+    if (text.indexOf("e") === -1) {
+        return text;
+    }
+
+    return Number(value).toFixed(20).replace(/\.?0+$/, "");
+};
+
 LeafletField.buildLocationString = function (srid, lng, lat) {
-    return "SRID=" + srid + ";POINT(" + lng + " " + lat + ")";
+    return (
+        "SRID=" +
+        srid +
+        ";POINT(" +
+        LeafletField.formatCoordinate(lng) +
+        " " +
+        LeafletField.formatCoordinate(lat) +
+        ")"
+    );
 };
 
 // Duplicate of GeoField.locationStringToStruct
@@ -243,7 +260,7 @@ LeafletField.locationStringToStruct = function (locationString) {
     }
 
     var matches = locationString.match(
-        /^SRID=([0-9]{1,});POINT\s?\((-?[0-9\.]{1,})\s(-?[0-9\.]{1,})\)$/
+        /^SRID=([0-9]{1,});POINT\s?\((-?[0-9\.]{1,}(?:[eE][-+]?[0-9]+)?)\s(-?[0-9\.]{1,}(?:[eE][-+]?[0-9]+)?)\)$/
     );
 
     return {
