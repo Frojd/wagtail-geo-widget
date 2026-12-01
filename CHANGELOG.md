@@ -27,6 +27,7 @@
 - Add django.contrib.postgres to example site dev settings so the dev Docker setup starts with Postgres on recent Wagtail versions (@marteinn)
 - Raise ValueError naming the value when GoogleMapsBlock or LeafletBlock cannot parse a location, LeafletBlock previously failed with TypeError (@marteinn)
 - Use tile.openstreetmap.org instead of the deprecated a b c subdomains for the default OpenStreetMap tile layer (@tomkins)
+- Add tests for map block values saved and reloaded through a StreamField (@marteinn)
 
 ### Removed
 - Drop support for EOL Wagtail 6.3, 7.0, 7.1, 7.2 and 7.3 (@marteinn)
