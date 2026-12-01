@@ -175,19 +175,22 @@ class GeocoderField(widgets.TextInput):
 
         super().__init__(*args, **kwargs)
 
+    def build_params(self):
+        if self.geocoder != geocoders.MAPBOX:
+            return {}
+
+        from wagtailgeowidget.app_settings import (
+            MAPBOX_ACCESS_TOKEN,
+            MAPBOX_LANGUAGE,
+        )
+
+        return {
+            "accessToken": MAPBOX_ACCESS_TOKEN,
+            "language": MAPBOX_LANGUAGE,
+        }
+
     def build_attrs(self, *args, **kwargs):
-        options = {"translations": translations}
-        params = {}
-        if self.geocoder == geocoders.MAPBOX:
-            from wagtailgeowidget.app_settings import (
-                MAPBOX_ACCESS_TOKEN,
-                MAPBOX_LANGUAGE,
-            )
-
-            params["accessToken"] = MAPBOX_ACCESS_TOKEN
-            params["language"] = MAPBOX_LANGUAGE
-
-        options["params"] = params
+        options = {"translations": translations, "params": self.build_params()}
 
         attrs = super().build_attrs(*args, **kwargs)
         attrs["data-controller"] = "geocoder-field"
@@ -377,14 +380,7 @@ class GeocoderFieldAdapter(WidgetAdapter):
     def js_args(self, widget):
         args = super().js_args(widget)
 
-        params = {}
-
-        if widget.geocoder == geocoders.MAPBOX:
-            from wagtailgeowidget.app_settings import MAPBOX_ACCESS_TOKEN
-
-            params["accessToken"] = MAPBOX_ACCESS_TOKEN
-
-        return [*args, widget.geocoder, translations, params]
+        return [*args, widget.geocoder, translations, widget.build_params()]
 
     class Media:
         js = ["wagtailgeowidget/js/geocoder-field-telepath.js"]

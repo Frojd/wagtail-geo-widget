@@ -25,7 +25,7 @@ MAP_WIDGETS = (
 )
 
 
-def read_map_options(rendered, controller):
+def read_widget_options(rendered, controller):
     match = re.search(r'data-{}-options-value="([^"]*)"'.format(controller), rendered)
     return json.loads(html.unescape(match.group(1)))
 
@@ -377,7 +377,7 @@ class MapWidgetTestCase(SimpleTestCase):
                 class LocationForm(forms.Form):
                     location = gis_forms.PointField(srid=4326, widget=widget_class())
 
-                srid = read_map_options(str(LocationForm()["location"]), controller)[
+                srid = read_widget_options(str(LocationForm()["location"]), controller)[
                     "srid"
                 ]
                 posted = "SRID={};POINT({} {})".format(srid, 18.06858, 59.329)
@@ -395,7 +395,7 @@ class MapWidgetTestCase(SimpleTestCase):
                 )
 
                 self.assertEqual(
-                    read_map_options(rendered, controller)["defaultLocation"],
+                    read_widget_options(rendered, controller)["defaultLocation"],
                     app_settings.GEO_WIDGET_DEFAULT_LOCATION,
                 )
 
@@ -439,13 +439,23 @@ class GoogleMapsScriptTestCase(SimpleTestCase):
 
 class GeocoderFieldAdapterTestCase(SimpleTestCase):
     @mock.patch.object(app_settings, "MAPBOX_ACCESS_TOKEN", "mapbox-token")
-    def test_streamfield_mapbox_geocoder_gets_access_token(self):
-        mapbox_params = GeocoderFieldAdapter().js_args(
-            GeocoderField(geocoder=geocoders.MAPBOX)
-        )[-1]
-        nominatim_params = GeocoderFieldAdapter().js_args(
-            GeocoderField(geocoder=geocoders.NOMINATIM)
-        )[-1]
+    @mock.patch.object(app_settings, "MAPBOX_LANGUAGE", "sv")
+    def test_streamfield_geocoder_gets_the_same_params_as_panels(self):
+        for geocoder in (geocoders.MAPBOX, geocoders.NOMINATIM):
+            with self.subTest(geocoder):
+                widget = GeocoderField(geocoder=geocoder)
+                rendered = widget.render("address", "", {"id": "id_address"})
+                panel_params = read_widget_options(rendered, "geocoder-field")["params"]
+                streamfield_params = GeocoderFieldAdapter().js_args(widget)[-1]
 
-        self.assertEqual(mapbox_params["accessToken"], "mapbox-token")
-        self.assertNotIn("accessToken", nominatim_params)
+                self.assertEqual(streamfield_params, panel_params)
+
+    @mock.patch.object(app_settings, "MAPBOX_ACCESS_TOKEN", "mapbox-token")
+    @mock.patch.object(app_settings, "MAPBOX_LANGUAGE", "sv")
+    def test_streamfield_mapbox_geocoder_gets_token_and_language(self):
+        widget = GeocoderField(geocoder=geocoders.MAPBOX)
+
+        self.assertEqual(
+            GeocoderFieldAdapter().js_args(widget)[-1],
+            {"accessToken": "mapbox-token", "language": "sv"},
+        )
