@@ -1,15 +1,14 @@
 import html
 import json
 import re
-import unittest
 from unittest import mock
 
 from django import forms
 from django.contrib.gis import forms as gis_forms
 from django.test import SimpleTestCase, TestCase
-from wagtail import VERSION as WAGTAIL_VERSION
 
 from wagtailgeowidget import app_settings, geocoders
+from wagtailgeowidget.blocks import GeoAddressBlock
 from wagtailgeowidget.widgets import (
     GeocoderField,
     GeocoderFieldAdapter,
@@ -87,7 +86,6 @@ class GoogleMapsFieldTestCase(TestCase):
         self.assertNotIn('data-controller="google-maps-field"', html)
         self.assertNotIn("data-google-maps-field-options-value=", html)
 
-    @unittest.skipIf(WAGTAIL_VERSION < (7, 1), "Test only applicable for Wagtail 7.1+")
     def test_telepath_adapter_js_args_structure(self):
         """Test that the adapter returns correct js_args structure for Telepath."""
 
@@ -201,7 +199,6 @@ class LeafletFieldTestCase(TestCase):
         self.assertNotIn('data-controller="leaflet-field"', html)
         self.assertNotIn("data-leaflet-field-options-value=", html)
 
-    @unittest.skipIf(WAGTAIL_VERSION < (7, 1), "Test only applicable for Wagtail 7.1+")
     def test_telepath_adapter_js_args_structure(self):
         """Test that the adapter returns correct js_args structure for Telepath."""
 
@@ -458,4 +455,14 @@ class GeocoderFieldAdapterTestCase(SimpleTestCase):
         self.assertEqual(
             GeocoderFieldAdapter().js_args(widget)[-1],
             {"accessToken": "mapbox-token", "language": "sv"},
+        )
+
+    def test_streamfield_address_block_is_only_set_up_by_telepath(self):
+        html = GeocoderFieldAdapter().js_args(
+            GeoAddressBlock(geocoder=geocoders.MAPBOX).field.widget
+        )[0]
+
+        self.assertNotIn("data-controller=", html)
+        self.assertIn(
+            'data-geocoder-field-geocoder-value="{}"'.format(geocoders.MAPBOX), html
         )

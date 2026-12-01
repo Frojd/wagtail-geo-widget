@@ -82,6 +82,11 @@ class GeoAddressPanelTestCase(TestCase):
             geocoders.MAPBOX,
         )
 
+    def test_address_field_is_set_up_by_stimulus(self):
+        address = build_edit_form(ClassicGeoPageWithZoom())["address"]
+
+        self.assertIn('data-controller="geocoder-field"', str(address))
+
 
 class SwerefLocation(models.Model):
     location = models.PointField(srid=3006, null=True, blank=True)

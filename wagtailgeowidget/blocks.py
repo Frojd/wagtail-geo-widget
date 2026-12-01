@@ -32,6 +32,7 @@ class GeoAddressBlock(FieldBlock):
         field_kwargs = {
             "widget": GeocoderField(
                 geocoder=self.geocoder,
+                id_prefix="",
             )
         }
         field_kwargs.update(self.field_options)

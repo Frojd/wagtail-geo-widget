@@ -34,6 +34,7 @@
 - Default GoogleMapsField and LeafletField to SRID 4326 so they work in plain Django forms, they previously posted SRID null (@marteinn)
 - Add tests for map widgets in plain forms, Google Maps script loading and geocoder options (@marteinn)
 - Send MAPBOX_LANGUAGE to the Mapbox geocoder in StreamField blocks, it previously requested language undefined (@marteinn)
+- Fix GeoAddressBlock in StreamField being initialized twice, which sent every geocode request twice (@marteinn)
 - Add frontend tests for LeafletField marker, lat/lng, zoom and address field behaviour (@marteinn)
 - Show the invalid location warning in LeafletField when the lat/lng field has no comma, it previously threw an error (@marteinn)
 - Show the Google Maps error status in GoogleMapsField address lookup, errors were previously shown as not found or threw (@marteinn)
@@ -45,6 +46,7 @@
 - Drop support for EOL Python 3.10 (@marteinn)
 - Remove unused __build__ attribute from the package (@marteinn)
 - Remove render_form from GoogleMapsBlock and LeafletBlock, it is no longer called by Wagtail and failed if called (@marteinn)
+- Remove compatibility code for Wagtail versions before 7.1 from the telepath adapters and tests (@marteinn)
 
 ## [9.1.0] - 2025.11.09
 ### Added

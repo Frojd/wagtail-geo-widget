@@ -169,9 +169,11 @@ class GoogleMapsField(forms.HiddenInput):
 
 class GeocoderField(widgets.TextInput):
     geocoder = geocoders.NOMINATIM
+    id_prefix = "id_"
 
     def __init__(self, *args, **kwargs):
         self.geocoder = kwargs.pop("geocoder", geocoders.NOMINATIM)
+        self.id_prefix = kwargs.pop("id_prefix", self.id_prefix)
 
         super().__init__(*args, **kwargs)
 
@@ -193,7 +195,12 @@ class GeocoderField(widgets.TextInput):
         options = {"translations": translations, "params": self.build_params()}
 
         attrs = super().build_attrs(*args, **kwargs)
-        attrs["data-controller"] = "geocoder-field"
+
+        # In StreamField (id_prefix="") Telepath creates the geocoder, so leave out
+        # the Stimulus controller. GoogleMapsField still reads the geocoder value.
+        if self.id_prefix != "":
+            attrs["data-controller"] = "geocoder-field"
+
         attrs["data-geocoder-field-geocoder-value"] = self.geocoder
         attrs["data-geocoder-field-options-value"] = json.dumps(options)
         return attrs
