@@ -7,7 +7,7 @@ from wagtailgeowidget.blocks import GoogleMapsBlock, LeafletBlock
 MAP_BLOCKS = (GoogleMapsBlock, LeafletBlock)
 
 
-def admin_meta(block):
+def get_admin_meta(block):
     return FieldBlockAdapter().js_args(block)[2]
 
 
@@ -36,8 +36,10 @@ class MapBlockRequiredTestCase(SimpleTestCase):
     def test_admin_shows_optional_block_as_not_required(self):
         for block_class in MAP_BLOCKS:
             with self.subTest(block_class.__name__):
-                self.assertTrue(admin_meta(block_class())["required"])
-                self.assertFalse(admin_meta(block_class(required=False))["required"])
+                self.assertTrue(get_admin_meta(block_class())["required"])
+                self.assertFalse(
+                    get_admin_meta(block_class(required=False))["required"]
+                )
 
 
 class MapBlockHelpTextTestCase(SimpleTestCase):
@@ -46,7 +48,7 @@ class MapBlockHelpTextTestCase(SimpleTestCase):
             with self.subTest(block_class.__name__):
                 block = block_class(help_text="Drag the marker to the entrance")
                 self.assertEqual(
-                    admin_meta(block)["helpText"], "Drag the marker to the entrance"
+                    get_admin_meta(block)["helpText"], "Drag the marker to the entrance"
                 )
 
 

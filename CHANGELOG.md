@@ -30,6 +30,8 @@
 - Add tests for map block values saved and reloaded through a StreamField (@marteinn)
 - Add tests for map panels in the page edit form (@marteinn)
 - Fix map panels on a PointField with an SRID other than 4326 showing and saving locations at the wrong place (@marteinn)
+- Default GoogleMapsField and LeafletField to SRID 4326 so they work in plain Django forms, they previously posted SRID null (@marteinn)
+- Add tests for map widgets in plain forms, Google Maps script loading and geocoder options (@marteinn)
 - Add frontend tests for LeafletField marker, lat/lng, zoom and address field behaviour (@marteinn)
 
 ### Removed

@@ -42,7 +42,7 @@ class GoogleMapsField(forms.HiddenInput):
     address_field = None
     zoom_field = None
     id_prefix = "id_"
-    srid = None
+    srid = 4326
     hide_latlng = False
 
     def __init__(self, *args, **kwargs):
@@ -238,7 +238,7 @@ class LeafletField(forms.HiddenInput):
     address_field = None
     zoom_field = None
     id_prefix = "id_"
-    srid = None
+    srid = 4326
     hide_latlng = False
 
     def __init__(self, *args, **kwargs):

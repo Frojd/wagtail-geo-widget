@@ -1,16 +1,37 @@
+import html
+import json
+import re
 import unittest
+from unittest import mock
 
-from django.test import TestCase
+from django import forms
+from django.contrib.gis import forms as gis_forms
+from django.test import SimpleTestCase, TestCase
 from wagtail import VERSION as WAGTAIL_VERSION
 
 from wagtailgeowidget import app_settings, geocoders
 from wagtailgeowidget.widgets import (
     GeocoderField,
+    GeocoderFieldAdapter,
     GoogleMapsField,
     GoogleMapsFieldAdapter,
     LeafletField,
     LeafletFieldAdapter,
 )
+
+MAP_WIDGETS = (
+    (GoogleMapsField, "google-maps-field"),
+    (LeafletField, "leaflet-field"),
+)
+
+
+def read_map_options(rendered, controller):
+    match = re.search(r'data-{}-options-value="([^"]*)"'.format(controller), rendered)
+    return json.loads(html.unescape(match.group(1)))
+
+
+def get_test_api_key():
+    return "key-from-dotted-path"
 
 
 class GoogleMapsFieldTestCase(TestCase):
@@ -346,3 +367,85 @@ class GeocoderFieldTestCase(TestCase):
             html,
         )
         self.assertIn(escape('language": "en'), html)
+
+
+class MapWidgetTestCase(SimpleTestCase):
+    def test_widget_in_a_plain_form_saves_the_posted_location(self):
+        for widget_class, controller in MAP_WIDGETS:
+            with self.subTest(widget_class.__name__):
+
+                class LocationForm(forms.Form):
+                    location = gis_forms.PointField(srid=4326, widget=widget_class())
+
+                srid = read_map_options(str(LocationForm()["location"]), controller)[
+                    "srid"
+                ]
+                posted = "SRID={};POINT({} {})".format(srid, 18.06858, 59.329)
+
+                form = LocationForm(data={"location": posted})
+                self.assertTrue(form.is_valid(), form.errors)
+                self.assertAlmostEqual(form.cleaned_data["location"].y, 59.329)
+                self.assertAlmostEqual(form.cleaned_data["location"].x, 18.06858)
+
+    def test_unparseable_value_falls_back_to_default_location(self):
+        for widget_class, controller in MAP_WIDGETS:
+            with self.subTest(widget_class.__name__):
+                rendered = widget_class().render(
+                    "location", "not a location", {"id": "id_location"}
+                )
+
+                self.assertEqual(
+                    read_map_options(rendered, controller)["defaultLocation"],
+                    app_settings.GEO_WIDGET_DEFAULT_LOCATION,
+                )
+
+    def test_render_without_id_raises(self):
+        for widget in (GoogleMapsField(), LeafletField(), GeocoderField()):
+            with self.subTest(type(widget).__name__):
+                with self.assertRaises(TypeError):
+                    widget.render("location", "", {})
+
+
+@mock.patch.object(app_settings, "GOOGLE_MAPS_V3_APIKEY", "key-from-setting")
+class GoogleMapsScriptTestCase(SimpleTestCase):
+    def test_api_key_setting_is_used(self):
+        with mock.patch.object(app_settings, "GOOGLE_MAPS_V3_APIKEY_CALLBACK", None):
+            self.assertIn("key=key-from-setting", str(GoogleMapsField().media))
+
+    def test_api_key_callback_overrides_setting(self):
+        with mock.patch.object(
+            app_settings, "GOOGLE_MAPS_V3_APIKEY_CALLBACK", lambda: "key-from-callable"
+        ):
+            self.assertIn("key=key-from-callable", str(GoogleMapsField().media))
+
+    def test_api_key_callback_as_dotted_path(self):
+        with mock.patch.object(
+            app_settings,
+            "GOOGLE_MAPS_V3_APIKEY_CALLBACK",
+            "tests.test_widgets.get_test_api_key",
+        ):
+            self.assertIn("key=key-from-dotted-path", str(GoogleMapsField().media))
+
+    def test_google_maps_geocoder_loads_the_maps_script(self):
+        self.assertIn(
+            "maps.google.com",
+            str(GeocoderField(geocoder=geocoders.GOOGLE_MAPS).media),
+        )
+        self.assertNotIn(
+            "maps.google.com",
+            str(GeocoderField(geocoder=geocoders.NOMINATIM).media),
+        )
+
+
+class GeocoderFieldAdapterTestCase(SimpleTestCase):
+    @mock.patch.object(app_settings, "MAPBOX_ACCESS_TOKEN", "mapbox-token")
+    def test_streamfield_mapbox_geocoder_gets_access_token(self):
+        mapbox_params = GeocoderFieldAdapter().js_args(
+            GeocoderField(geocoder=geocoders.MAPBOX)
+        )[-1]
+        nominatim_params = GeocoderFieldAdapter().js_args(
+            GeocoderField(geocoder=geocoders.NOMINATIM)
+        )[-1]
+
+        self.assertEqual(mapbox_params["accessToken"], "mapbox-token")
+        self.assertNotIn("accessToken", nominatim_params)
