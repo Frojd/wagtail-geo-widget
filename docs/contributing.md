@@ -20,6 +20,10 @@
     docker-compose run --rm web coverage run -m pytest
     docker-compose run --rm web coverage report
     ```
+- Run the Django system checks, CI fails on warnings:
+    ```
+    docker-compose run --rm web python manage.py check --fail-level WARNING
+    ```
 
 ## Commiting
 - Make sure your code is formatted and linted using ruff, run `make format_code` to fix and `make lint` to check
