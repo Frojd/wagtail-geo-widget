@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 ### Added
+### Changed
+### Fixed
+### Removed
+
+## [10.0.0] - 2026.12.02
+### Added
 - Add support for Wagtail 7.4, 8.0 and 8.1 (@marteinn)
 - Add support for Django 6.0 and 6.1 (@marteinn)
 - Add support for Python 3.15 (@marteinn)
@@ -53,6 +59,12 @@
 - Remove unused __build__ attribute from the package (@marteinn)
 - Remove render_form from GoogleMapsBlock and LeafletBlock, it is no longer called by Wagtail and failed if called (@marteinn)
 - Remove compatibility code for Wagtail versions before 7.1 from the telepath adapters and tests (@marteinn)
+
+### Breaking changes
+- Requires Python 3.11+, Wagtail 7.4+ and Django 5.2+
+- GoogleMapsBlock and LeafletBlock now respect required=False and help_text, blocks declared with required=False are no longer required
+- GoogleMapsBlock and LeafletBlock raise ValueError when a stored location cannot be parsed, previously Exception or TypeError
+- GoogleMapsBlock.render_form and LeafletBlock.render_form are removed
 
 ## [9.1.0] - 2025.11.09
 ### Added
