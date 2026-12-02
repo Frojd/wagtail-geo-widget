@@ -18,6 +18,7 @@
 - Move package metadata from setup.py to pyproject.toml, build with uv_build and lock dependencies and dev tools with uv (@marteinn)
 - Publish to PyPI with trusted publishing and verify that the tag matches the built version (@marteinn)
 - Set lower bounds on test dependencies (@marteinn)
+- Update README screenshot (@marteinn)
 
 ### Fixed
 - Address Trivy findings in dev Docker setup by running as non root user, using COPY instead of ADD and ignoring missing healthcheck (@marteinn)
