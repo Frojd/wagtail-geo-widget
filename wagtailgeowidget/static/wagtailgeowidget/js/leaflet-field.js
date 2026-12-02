@@ -190,7 +190,11 @@ LeafletField.prototype.genMessageId = function (field) {
 };
 
 LeafletField.prototype.updateLatLng = function (latLng) {
-    this.latLngField.val(latLng.lat + "," + latLng.lng);
+    this.latLngField.val(
+        LeafletField.formatCoordinate(latLng.lat) +
+            "," +
+            LeafletField.formatCoordinate(latLng.lng)
+    );
 };
 
 LeafletField.prototype.updateZoomLevel = function (zoomLevel) {

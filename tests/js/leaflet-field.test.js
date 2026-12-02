@@ -145,13 +145,14 @@ describe("LeafletField", () => {
             expect(el.latLng.value).toBe("57.7,11.97");
         });
 
-        test("dragging close to the equator saves the location without exponents", () => {
+        test("dragging close to the equator shows and saves the location without exponents", () => {
             setup();
 
             field.marker.setLatLng([0.0000001, 18.0686]);
             field.marker.fire("dragend");
 
             expect(el.source.value).toBe("SRID=4326;POINT(18.0686 0.0000001)");
+            expect(el.latLng.value).toBe("0.0000001,18.0686");
         });
     });
 

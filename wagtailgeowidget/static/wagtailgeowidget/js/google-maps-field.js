@@ -298,7 +298,11 @@ GoogleMapsField.prototype.geocodeSearch = function (query) {
 };
 
 GoogleMapsField.prototype.updateLatLng = function (latLng) {
-    this.latLngField.val(latLng.lat() + "," + latLng.lng());
+    this.latLngField.val(
+        GoogleMapsField.formatCoordinate(latLng.lat()) +
+            "," +
+            GoogleMapsField.formatCoordinate(latLng.lng())
+    );
 };
 
 GoogleMapsField.prototype.updateZoomLevel = function (zoomLevel) {

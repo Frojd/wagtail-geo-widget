@@ -42,6 +42,7 @@
 - Keep geocoder warnings visible when they follow a success message within 3 seconds and clear the message when the address is emptied (@marteinn)
 - Save locations close to the equator or prime meridian without exponents and load locations already stored with exponents (@marteinn)
 - Remove empty tests.py, admin.py and views.py placeholders from the example test apps (@marteinn)
+- Show coordinates close to the equator or prime meridian without exponents in the lat/lng field (@marteinn)
 
 ### Removed
 - Drop support for EOL Wagtail 6.3, 7.0, 7.1, 7.2 and 7.3 (@marteinn)

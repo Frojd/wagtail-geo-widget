@@ -144,12 +144,13 @@ describe("GoogleMapsField", () => {
             expect(gm.maps[0].center.lat()).toBe(57.7);
         });
 
-        test("dragging close to the equator saves the location without exponents", () => {
+        test("dragging close to the equator shows and saves the location without exponents", () => {
             setup();
 
             gm.drag(gm.markers[0], 0.0000001, 18.0686);
 
             expect(el.source.value).toBe("SRID=4326;POINT(18.0686 0.0000001)");
+            expect(el.latLng.value).toBe("0.0000001,18.0686");
         });
     });
 
