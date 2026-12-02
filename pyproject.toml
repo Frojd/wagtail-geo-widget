@@ -1,6 +1,6 @@
 [project]
 name = "wagtailgeowidget"
-version = "9.1.0"
+version = "10.0.0"
 description = "Wagtail-Geo-Widget is the complete map solution for your Wagtail site."
 readme = "README.md"
 license = "MIT"
