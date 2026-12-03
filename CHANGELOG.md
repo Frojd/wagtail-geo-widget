@@ -4,7 +4,10 @@
 ### Added
 ### Changed
 ### Fixed
+- Install only the GDAL runtime in CI instead of libgdal-dev, cutting about 150 packages from every test job (@marteinn)
+
 ### Removed
+### Security
 
 ## [10.0.0] - 2026.12.02
 ### Added
