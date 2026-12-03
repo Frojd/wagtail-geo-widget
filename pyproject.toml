@@ -48,7 +48,7 @@ build-backend = "uv_build"
 module-root = ""
 
 [dependency-groups]
-lint = ["ruff==0.17.5", "zizmor==1.32.0"]
+lint = ["ruff==0.17.6", "zizmor==1.32.0"]
 
 [tool.coverage.run]
 branch = true
